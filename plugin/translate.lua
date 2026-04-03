@@ -21,7 +21,14 @@ end, { range = true, desc = "Translate to Chinese" })
 
 vim.api.nvim_create_user_command("TranslateTo", function(opts)
   require("translate").translate_to(opts.args, opts)
-end, { nargs = 1, range = true, desc = "Translate to target locale" })
+end, {
+  nargs = 1,
+  range = true,
+  complete = function(arg_lead)
+    return require("translate.locale").complete(arg_lead)
+  end,
+  desc = "Translate to target locale",
+})
 
 -- Set up highlight groups
 vim.api.nvim_set_hl(0, "TranslateNormal", { link = "Normal", default = true })
