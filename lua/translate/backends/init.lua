@@ -5,6 +5,8 @@ local backends = {
   gemini = "translate.backends.gemini",
   claude = "translate.backends.claude",
   deepseek = "translate.backends.deepseek",
+  google = "translate.backends.google",
+  bing = "translate.backends.bing",
 }
 
 function M.get(name)
@@ -15,9 +17,9 @@ function M.get(name)
   return require(module_path)
 end
 
-function M.request(backend_name, text, target_lang, callback)
+function M.request(backend_name, text, source_lang, target_lang, callback)
   local backend = M.get(backend_name)
-  backend.translate(text, target_lang, callback)
+  backend.translate(text, source_lang, target_lang, callback)
 end
 
 return M

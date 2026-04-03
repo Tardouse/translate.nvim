@@ -1,16 +1,10 @@
 local M = {}
 
 local config = require("translate.config")
+local prompt = require("translate.backends.prompt")
 
-local function get_prompt(target_lang)
-  if target_lang == "zh" then
-    return "Translate the following text to Chinese. Only output the translation, nothing else."
-  else
-    return "Translate the following text to English. Only output the translation, nothing else."
-  end
-end
-
-function M.translate(text, target_lang, callback)
+function M.translate(text, source_lang, target_lang, callback)
+  _ = source_lang
   local cfg = config.get_backend_config("gemini")
   local api_key = type(cfg.api_key) == "function" and cfg.api_key() or cfg.api_key
 
@@ -28,7 +22,7 @@ function M.translate(text, target_lang, callback)
     contents = {
       {
         parts = {
-          { text = get_prompt(target_lang) .. "\n\n" .. text },
+          { text = prompt.build(target_lang) .. "\n\n" .. text },
         },
       },
     },

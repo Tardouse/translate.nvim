@@ -74,14 +74,6 @@ function M.close()
   state.bufnr = nil
 end
 
-function M.toggle()
-  if state.winid and vim.api.nvim_win_is_valid(state.winid) then
-    M.close()
-  else
-    M.open()
-  end
-end
-
 function M.set_content(lines)
   if not state.bufnr then return end
 

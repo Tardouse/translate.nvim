@@ -1,6 +1,6 @@
 # translate.nvim
 
-基于 LLM API 的 Neovim 中英文翻译插件。
+基于 LLM API 和网页翻译引擎的 Neovim 文本翻译插件。
 
 ## 目录
 
@@ -16,9 +16,9 @@
 
 ## 功能特性
 
-- **双向翻译** - 中英文无缝互译
-- **自动语言检测** - 自动识别源语言并翻译为另一种语言
-- **多种 LLM 后端** - 支持 OpenAI、Google Gemini、Anthropic Claude 和 DeepSeek
+- **自动语言检测** - 自动识别源语言
+- **可配置目标语言** - 使用 `zh-CN`、`en-US`、`ja-JP` 这类标准 locale 代码
+- **多种后端** - 支持 OpenAI、Gemini、Claude、DeepSeek、Google 翻译和 Bing
 - **自定义 API 端点** - 可使用第三方代理或自建服务
 - **浮窗 UI** - 简洁的浮窗显示翻译结果
 - **懒加载** - 优化 Neovim 启动速度
@@ -26,8 +26,9 @@
 ## 环境要求
 
 - Neovim >= 0.8.0
-- curl（用于 API 请求）
-- 以下任一服务商的 API 密钥：
+- curl（LLM API 后端需要）
+- python3（`google`、`bing` 后端需要）
+- 如果使用 LLM 后端，需要以下任一服务商的 API 密钥：
   - [OpenAI](https://platform.openai.com/api-keys)
   - [Google Gemini](https://aistudio.google.com/app/apikey)
   - [Anthropic Claude](https://console.anthropic.com/settings/keys)
@@ -40,19 +41,15 @@
 ```lua
 {
   "Tardouse/translate.nvim",
-  cmd = { "Translate", "TranslateToEN", "TranslateToCN", "TranslateToggle" },
+  cmd = { "Translate", "TranslateToEN", "TranslateToCN" },
   keys = {
     { "<leader>tt", "<cmd>Translate<cr>", mode = "v", desc = "翻译" },
     { "<leader>te", "<cmd>TranslateToEN<cr>", mode = "v", desc = "翻译为英文" },
     { "<leader>tc", "<cmd>TranslateToCN<cr>", mode = "v", desc = "翻译为中文" },
   },
   opts = {
-    backend = "deepseek",
-    backends = {
-      deepseek = {
-        api_key = "your-api-key-here",
-      },
-    },
+    backend = "google",
+    default_target_lang = "zh-CN",
   },
 }
 ```
@@ -64,12 +61,8 @@ use {
   "Tardouse/translate.nvim",
   config = function()
     require("translate").setup({
-      backend = "deepseek",
-      backends = {
-        deepseek = {
-          api_key = "your-api-key-here",
-        },
-      },
+      backend = "google",
+      default_target_lang = "zh-CN",
     })
   end,
 }
@@ -78,12 +71,16 @@ use {
 ## 快速开始
 
 1. 使用包管理器安装插件
-2. 在配置中添加 API 密钥
-3. 在可视模式下选中文本，执行 `:Translate`
+2. 选择要使用的后端
+3. 如果使用 LLM 后端，再配置 API 密钥
+4. 在可视模式下选中文本，执行 `:Translate`
 
-插件会自动检测语言并翻译：
-- 中文 → 英文
-- 英文 → 中文
+`default_target_lang` 使用标准 locale 代码，例如：
+- `zh-CN` 表示简体中文
+- `en-US` 表示英文
+- `ja-JP` 表示日文
+
+如果不设置 `default_target_lang`，`:Translate` 会保留原来的 `zh-CN` / `en-US` 自动切换行为。
 
 ## 配置
 
@@ -91,8 +88,11 @@ use {
 
 ```lua
 require("translate").setup({
-  -- 后端选择: "openai" | "gemini" | "claude" | "deepseek"
-  backend = "deepseek",
+  -- 后端选择:
+  -- "openai" | "gemini" | "claude" | "deepseek" | "google" | "bing"
+  backend = "google",
+  default_target_lang = "zh-CN",
+  python_cmd = "python3",
 
   -- 各后端配置
   backends = {
@@ -116,6 +116,8 @@ require("translate").setup({
       model = "deepseek-chat",
       api_key = "your-deepseek-api-key",
     },
+    google = {},
+    bing = {},
   },
 
   -- 模型参数
@@ -143,6 +145,8 @@ require("translate").setup({
 | 选项 | 类型 | 默认值 | 描述 |
 |------|------|--------|------|
 | `backend` | string | `"openai"` | 使用的翻译后端 |
+| `default_target_lang` | string\|nil | `nil` | `:Translate` 的默认目标 locale，例如 `"zh-CN"` |
+| `python_cmd` | string | `"python3"` | `google` / `bing` 使用的 Python 命令 |
 | `backends.<name>.url` | string | (各不相同) | API 端点地址 |
 | `backends.<name>.model` | string | (各不相同) | 使用的模型名称 |
 | `backends.<name>.api_key` | string | `""` | API 密钥 |
@@ -155,11 +159,23 @@ require("translate").setup({
 
 ### 最小配置
 
-只需配置你使用的后端即可：
+只需配置你使用的后端即可。
+
+网页翻译后端示例，不需要 API 密钥：
+
+```lua
+require("translate").setup({
+  backend = "google",
+  default_target_lang = "zh-CN",
+})
+```
+
+LLM 后端示例：
 
 ```lua
 require("translate").setup({
   backend = "deepseek",
+  default_target_lang = "zh-CN",
   backends = {
     deepseek = {
       api_key = "your-api-key",
@@ -170,7 +186,7 @@ require("translate").setup({
 
 ## 自定义 API 地址
 
-所有后端都支持自定义 API 地址，适用于：
+LLM 后端支持自定义 API 地址，适用于：
 
 - **API 代理** - 网络受限地区的用户
 - **自建服务** - 本地 LLM 部署（如 LocalAI、Ollama）
@@ -213,9 +229,9 @@ require("translate").setup({
 | 命令 | 描述 |
 |------|------|
 | `:Translate` | 自动检测语言并翻译选中文本 |
+| `:TranslateTo {locale}` | 按指定 locale 翻译，例如 `ja-JP` |
 | `:TranslateToEN` | 将选中文本翻译为英文 |
 | `:TranslateToCN` | 将选中文本翻译为中文 |
-| `:TranslateToggle` | 切换翻译窗口显示/隐藏 |
 
 ## 快捷键
 
@@ -226,9 +242,6 @@ require("translate").setup({
 vim.keymap.set("v", "<leader>tt", ":Translate<CR>", { silent = true, desc = "翻译" })
 vim.keymap.set("v", "<leader>te", ":TranslateToEN<CR>", { silent = true, desc = "翻译为英文" })
 vim.keymap.set("v", "<leader>tc", ":TranslateToCN<CR>", { silent = true, desc = "翻译为中文" })
-
--- 普通模式：切换翻译窗口
-vim.keymap.set("n", "<leader>tw", ":TranslateToggle<CR>", { silent = true, desc = "切换翻译窗口" })
 ```
 
 **翻译窗口内的快捷键：**

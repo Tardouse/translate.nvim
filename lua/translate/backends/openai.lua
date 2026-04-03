@@ -1,16 +1,10 @@
 local M = {}
 
 local config = require("translate.config")
+local prompt = require("translate.backends.prompt")
 
-local function get_prompt(target_lang)
-  if target_lang == "zh" then
-    return "You are a translator. Translate the following text to Chinese. Only output the translation, nothing else."
-  else
-    return "You are a translator. Translate the following text to English. Only output the translation, nothing else."
-  end
-end
-
-function M.translate(text, target_lang, callback)
+function M.translate(text, source_lang, target_lang, callback)
+  _ = source_lang
   local cfg = config.get_backend_config("openai")
   local api_key = type(cfg.api_key) == "function" and cfg.api_key() or cfg.api_key
 
@@ -22,7 +16,7 @@ function M.translate(text, target_lang, callback)
   local body = vim.json.encode({
     model = cfg.model,
     messages = {
-      { role = "system", content = get_prompt(target_lang) },
+      { role = "system", content = prompt.build(target_lang) },
       { role = "user", content = text },
     },
     temperature = config.options.temperature,

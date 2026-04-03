@@ -1,8 +1,11 @@
 local M = {}
+local locale = require("translate.locale")
 
 M.defaults = {
-  -- Default backend: openai, gemini, claude, deepseek
+  -- Default backend: openai, gemini, claude, deepseek, google, bing
   backend = "openai",
+  default_target_lang = nil,
+  python_cmd = "python3",
 
   -- Backend configurations
   backends = {
@@ -26,6 +29,8 @@ M.defaults = {
       model = "deepseek-chat",
       api_key = "",  -- Set your API key here
     },
+    google = {},
+    bing = {},
   },
 
   -- Model parameters
@@ -47,15 +52,16 @@ M.defaults = {
   },
 }
 
-M.options = {}
+M.options = vim.deepcopy(M.defaults)
 
 function M.setup(opts)
-  M.options = vim.tbl_deep_extend("force", M.defaults, opts or {})
+  M.options = vim.tbl_deep_extend("force", vim.deepcopy(M.defaults), opts or {})
+  M.options.default_target_lang = locale.normalize(M.options.default_target_lang)
 end
 
 function M.get_backend_config(name)
   name = name or M.options.backend
-  return M.options.backends[name]
+  return M.options.backends[name] or {}
 end
 
 return M
