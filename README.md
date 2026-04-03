@@ -18,9 +18,9 @@ A Neovim plugin for text translation powered by LLM APIs and web translation eng
 
 ## Features
 
+- **Multiple Backends** - Support for OpenAI, Gemini, Claude, DeepSeek, Google Translate, and Bing
 - **Auto Language Detection** - Automatically detects the source language
 - **Configurable Target Locale** - Use standard locale codes such as `zh-CN`, `en-US`, and `ja-JP`
-- **Multiple Backends** - Support for OpenAI, Gemini, Claude, DeepSeek, Google Translate, and Bing
 - **Custom API Endpoints** - Use third-party proxies or self-hosted services
 - **Floating Window UI** - Clean, non-intrusive display of translation results
 - **Lazy Loading** - Optimized for fast Neovim startup
@@ -28,54 +28,97 @@ A Neovim plugin for text translation powered by LLM APIs and web translation eng
 ## Requirements
 
 - Neovim >= 0.8.0
-- curl (for LLM API backends)
-- python3 (for `google` and `bing` backends)
-- API key from one of the supported LLM providers if you use them:
-  - [OpenAI](https://platform.openai.com/api-keys)
-  - [Google Gemini](https://aistudio.google.com/app/apikey)
-  - [Anthropic Claude](https://console.anthropic.com/settings/keys)
-  - [DeepSeek](https://platform.deepseek.com/api_keys)
 
 ## Installation
 
 ### lazy.nvim
 
-```lua
-{
-  "Tardouse/translate.nvim",
-  cmd = { "Translate", "TranslateToEN", "TranslateToCN" },
-  keys = {
-    { "<leader>tt", "<cmd>Translate<cr>", mode = "v", desc = "Translate" },
-    { "<leader>te", "<cmd>TranslateToEN<cr>", mode = "v", desc = "Translate to English" },
-    { "<leader>tc", "<cmd>TranslateToCN<cr>", mode = "v", desc = "Translate to Chinese" },
-  },
-  opts = {
-    backend = "google",
-    default_target_lang = "zh-CN",
-  },
-}
-```
+- Google backend
+  ```lua
+  {
+    "Tardouse/translate.nvim",
+    cmd = { "Translate" },
+    keys = {
+      { "<leader>tt", "<cmd>Translate<cr>", mode = { "n", "v" }, desc = "Translate" },
+    },
+    opts = {
+      backend = "google",
+      default_target_lang = "zh-CN",
+    },
+  }
+  ```
+- LLM backend (OpenAI example)
+  ```lua
+  {
+    "Tardouse/translate.nvim",
+    cmd = { "Translate" },
+    keys = {
+      { "<leader>tt", "<cmd>Translate<cr>", mode = { "n", "v" }, desc = "Translate" },
+    },
+    opts = {
+      backend = "openai",
+      default_target_lang = "zh-CN",
+      backends = {
+        openai = {
+          api_key = "sk-xxx",
+          url = "https://xxxx.xxx/v1/chat/completions",
+          model = "gpt-5.2",
+        },
+      },
+    },
+  }
+  ```
 
 ### packer.nvim
 
-```lua
-use {
-  "Tardouse/translate.nvim",
-  config = function()
-    require("translate").setup({
-      backend = "google",
-      default_target_lang = "zh-CN",
-    })
-  end,
-}
-```
+- Google backend
+  ```lua
+  use {
+    "Tardouse/translate.nvim",
+    config = function()
+      require("translate").setup({
+        backend = "google",
+        default_target_lang = "zh-CN",
+      })
+
+      vim.keymap.set({ "n", "v" }, "<leader>tt", "<cmd>Translate<cr>", {
+        silent = true,
+        desc = "Translate",
+      })
+    end,
+  }
+  ```
+- LLM backend (OpenAI example)
+  ```lua
+  use {
+    "Tardouse/translate.nvim",
+    config = function()
+      require("translate").setup({
+        backend = "openai",
+        default_target_lang = "zh-CN",
+        backends = {
+          openai = {
+            api_key = "sk-xxx",
+            url = "https://xxxx.xxx/v1/chat/completions",
+            model = "gpt-5.2",
+          },
+        },
+      })
+
+      vim.keymap.set({ "n", "v" }, "<leader>tt", "<cmd>Translate<cr>", {
+        silent = true,
+        desc = "Translate",
+      })
+    end,
+  }
+  ```
 
 ## Quick Start
 
 1. Install the plugin using your preferred package manager
 2. Choose a backend
 3. Add an API key only if you use an LLM backend
-4. Select text in visual mode and run `:Translate`
+4. Run `:Translate` in normal mode to translate the current line, or use it in visual mode for the selected text
 
 `default_target_lang` uses standard locale codes:
 - `zh-CN` for Simplified Chinese
@@ -232,20 +275,20 @@ require("translate").setup({
 
 | Command | Description |
 |---------|-------------|
-| `:Translate` | Auto-detect language and translate selected text |
-| `:TranslateTo {locale}` | Translate selected text to a locale such as `ja-JP` |
-| `:TranslateToEN` | Translate selected text to English |
-| `:TranslateToCN` | Translate selected text to Chinese |
+| `:Translate` | Auto-detect language and translate the current line or selected text |
+| `:TranslateTo {locale}` | Translate the current line or selected text to a locale such as `ja-JP` |
+| `:TranslateToEN` | Translate the current line or selected text to English |
+| `:TranslateToCN` | Translate the current line or selected text to Chinese |
 
 ## Keymaps
 
 The plugin does not set any keymaps by default. Here are some recommended mappings:
 
 ```lua
--- Visual mode: translate selected text
-vim.keymap.set("v", "<leader>tt", ":Translate<CR>", { silent = true, desc = "Translate" })
-vim.keymap.set("v", "<leader>te", ":TranslateToEN<CR>", { silent = true, desc = "Translate to English" })
-vim.keymap.set("v", "<leader>tc", ":TranslateToCN<CR>", { silent = true, desc = "Translate to Chinese" })
+-- Normal or visual mode: translate the current line or selection
+vim.keymap.set({ "n", "v" }, "<leader>tt", ":Translate<CR>", { silent = true, desc = "Translate" })
+vim.keymap.set({ "n", "v" }, "<leader>te", ":TranslateToEN<CR>", { silent = true, desc = "Translate to English" })
+vim.keymap.set({ "n", "v" }, "<leader>tc", ":TranslateToCN<CR>", { silent = true, desc = "Translate to Chinese" })
 ```
 
 **Inside the translation window:**

@@ -16,9 +16,9 @@
 
 ## 功能特性
 
+- **多种后端** - 支持 OpenAI、Gemini、Claude、DeepSeek、Google 翻译和 Bing
 - **自动语言检测** - 自动识别源语言
 - **可配置目标语言** - 使用 `zh-CN`、`en-US`、`ja-JP` 这类标准 locale 代码
-- **多种后端** - 支持 OpenAI、Gemini、Claude、DeepSeek、Google 翻译和 Bing
 - **自定义 API 端点** - 可使用第三方代理或自建服务
 - **浮窗 UI** - 简洁的浮窗显示翻译结果
 - **懒加载** - 优化 Neovim 启动速度
@@ -26,54 +26,97 @@
 ## 环境要求
 
 - Neovim >= 0.8.0
-- curl（LLM API 后端需要）
-- python3（`google`、`bing` 后端需要）
-- 如果使用 LLM 后端，需要以下任一服务商的 API 密钥：
-  - [OpenAI](https://platform.openai.com/api-keys)
-  - [Google Gemini](https://aistudio.google.com/app/apikey)
-  - [Anthropic Claude](https://console.anthropic.com/settings/keys)
-  - [DeepSeek](https://platform.deepseek.com/api_keys)
 
 ## 安装
 
 ### lazy.nvim
 
-```lua
-{
-  "Tardouse/translate.nvim",
-  cmd = { "Translate", "TranslateToEN", "TranslateToCN" },
-  keys = {
-    { "<leader>tt", "<cmd>Translate<cr>", mode = "v", desc = "翻译" },
-    { "<leader>te", "<cmd>TranslateToEN<cr>", mode = "v", desc = "翻译为英文" },
-    { "<leader>tc", "<cmd>TranslateToCN<cr>", mode = "v", desc = "翻译为中文" },
-  },
-  opts = {
-    backend = "google",
-    default_target_lang = "zh-CN",
-  },
-}
-```
+- 使用 Google 后端
+  ```lua
+  {
+    "Tardouse/translate.nvim",
+    cmd = { "Translate" },
+    keys = {
+      { "<leader>tt", "<cmd>Translate<cr>", mode = { "n", "v" }, desc = "翻译" },
+    },
+    opts = {
+      backend = "google",
+      default_target_lang = "zh-CN",
+    },
+  }
+  ```
+- 使用 LLM 后端（OpenAI 示例）
+  ```lua
+  {
+    "Tardouse/translate.nvim",
+    cmd = { "Translate" },
+    keys = {
+      { "<leader>tt", "<cmd>Translate<cr>", mode = { "n", "v" }, desc = "翻译" },
+    },
+    opts = {
+      backend = "openai",
+      default_target_lang = "zh-CN",
+      backends = {
+        openai = {
+          api_key = "sk-xxx",
+          url = "https://xxxx.xxx/v1/chat/completions",
+          model = "gpt-5.2",
+        },
+      },
+    },
+  }
+  ```
 
 ### packer.nvim
 
-```lua
-use {
-  "Tardouse/translate.nvim",
-  config = function()
-    require("translate").setup({
-      backend = "google",
-      default_target_lang = "zh-CN",
-    })
-  end,
-}
-```
+- 使用 Google 后端
+  ```lua
+  use {
+    "Tardouse/translate.nvim",
+    config = function()
+      require("translate").setup({
+        backend = "google",
+        default_target_lang = "zh-CN",
+      })
+
+      vim.keymap.set({ "n", "v" }, "<leader>tt", "<cmd>Translate<cr>", {
+        silent = true,
+        desc = "翻译",
+      })
+    end,
+  }
+  ```
+- 使用 LLM 后端（OpenAI 示例）
+  ```lua
+  use {
+    "Tardouse/translate.nvim",
+    config = function()
+      require("translate").setup({
+        backend = "openai",
+        default_target_lang = "zh-CN",
+        backends = {
+          openai = {
+            api_key = "sk-xxx",
+            url = "https://xxxx.xxx/v1/chat/completions",
+            model = "gpt-5.2",
+          },
+        },
+      })
+
+      vim.keymap.set({ "n", "v" }, "<leader>tt", "<cmd>Translate<cr>", {
+        silent = true,
+        desc = "翻译",
+      })
+    end,
+  }
+  ```
 
 ## 快速开始
 
 1. 使用包管理器安装插件
 2. 选择要使用的后端
 3. 如果使用 LLM 后端，再配置 API 密钥
-4. 在可视模式下选中文本，执行 `:Translate`
+4. 普通模式下执行 `:Translate` 可翻译当前行；可视模式下执行 `:Translate` 可翻译选中文本
 
 `default_target_lang` 使用标准 locale 代码，例如：
 - `zh-CN` 表示简体中文
@@ -230,20 +273,20 @@ require("translate").setup({
 
 | 命令 | 描述 |
 |------|------|
-| `:Translate` | 自动检测语言并翻译选中文本 |
-| `:TranslateTo {locale}` | 按指定 locale 翻译，例如 `ja-JP` |
-| `:TranslateToEN` | 将选中文本翻译为英文 |
-| `:TranslateToCN` | 将选中文本翻译为中文 |
+| `:Translate` | 自动检测语言并翻译当前行或选中文本 |
+| `:TranslateTo {locale}` | 将当前行或选中文本翻译为指定 locale，例如 `ja-JP` |
+| `:TranslateToEN` | 将当前行或选中文本翻译为英文 |
+| `:TranslateToCN` | 将当前行或选中文本翻译为中文 |
 
 ## 快捷键
 
 插件不提供默认快捷键，以下是推荐配置：
 
 ```lua
--- 可视模式：翻译选中文本
-vim.keymap.set("v", "<leader>tt", ":Translate<CR>", { silent = true, desc = "翻译" })
-vim.keymap.set("v", "<leader>te", ":TranslateToEN<CR>", { silent = true, desc = "翻译为英文" })
-vim.keymap.set("v", "<leader>tc", ":TranslateToCN<CR>", { silent = true, desc = "翻译为中文" })
+-- 普通模式或可视模式：翻译当前行或选中文本
+vim.keymap.set({ "n", "v" }, "<leader>tt", ":Translate<CR>", { silent = true, desc = "翻译" })
+vim.keymap.set({ "n", "v" }, "<leader>te", ":TranslateToEN<CR>", { silent = true, desc = "翻译为英文" })
+vim.keymap.set({ "n", "v" }, "<leader>tc", ":TranslateToCN<CR>", { silent = true, desc = "翻译为中文" })
 ```
 
 **翻译窗口内的快捷键：**
