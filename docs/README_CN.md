@@ -126,8 +126,8 @@ require("translate").setup({
 
   -- 浮窗外观
   ui = {
-    width = 60,              -- 窗口宽度
-    height = 10,             -- 窗口高度
+    width = 60,              -- 最大窗口宽度
+    height = 10,             -- 最大窗口高度
     border = "rounded",      -- 边框样式: "none", "single", "double", "rounded", "solid", "shadow"
     title = " 翻译 ",        -- 窗口标题
   },
@@ -152,10 +152,12 @@ require("translate").setup({
 | `backends.<name>.api_key` | string | `""` | API 密钥 |
 | `temperature` | number | `0.3` | 模型温度 (0-1) |
 | `max_tokens` | number | `2048` | 最大输出 token 数 |
-| `ui.width` | number | `60` | 窗口宽度 |
-| `ui.height` | number | `10` | 窗口高度 |
+| `ui.width` | number | `60` | 最大窗口宽度 |
+| `ui.height` | number | `10` | 最大窗口高度 |
 | `ui.border` | string | `"rounded"` | 边框样式 |
 | `ui.title` | string | `" Translate "` | 窗口标题 |
+
+浮窗会跟随当前光标附近打开：光标位于窗口上半部分时优先显示在下方，位于下半部分时优先显示在上方。实际尺寸会根据翻译内容收缩，`ui.width` 和 `ui.height` 现在表示上限，而不是固定值。
 
 ### 最小配置
 

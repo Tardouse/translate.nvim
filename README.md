@@ -128,8 +128,8 @@ require("translate").setup({
 
   -- Floating window appearance
   ui = {
-    width = 60,              -- Window width
-    height = 10,             -- Window height
+    width = 60,              -- Maximum window width
+    height = 10,             -- Maximum window height
     border = "rounded",      -- Border style: "none", "single", "double", "rounded", "solid", "shadow"
     title = " Translate ",   -- Window title
   },
@@ -154,10 +154,12 @@ require("translate").setup({
 | `backends.<name>.api_key` | string | `""` | Your API key |
 | `temperature` | number | `0.3` | Model temperature (0-1) |
 | `max_tokens` | number | `2048` | Max output tokens |
-| `ui.width` | number | `60` | Window width |
-| `ui.height` | number | `10` | Window height |
+| `ui.width` | number | `60` | Maximum window width |
+| `ui.height` | number | `10` | Maximum window height |
 | `ui.border` | string | `"rounded"` | Border style |
 | `ui.title` | string | `" Translate "` | Window title |
+
+The floating window opens near the cursor. It prefers showing below the cursor in the top half of the window and above the cursor in the bottom half. The actual size shrinks to fit short translations and only uses `ui.width` / `ui.height` as upper bounds.
 
 ### Minimal Configuration
 
